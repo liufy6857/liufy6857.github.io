@@ -412,26 +412,9 @@
       <div class="terminal-body">
         <div class="line"><span class="prompt">➜</span> <span class="cmd">ls ./projects</span></div>
         <div class="line out">─── 精选项目 ───</div>
-        <a class="project" href="https://github.com/liufy6857/baby-learning" target="_blank" rel="noopener">
-          <div class="name">baby-learning 🌟</div>
-          <div class="desc">宝贝学习乐园 · 儿童学习应用（字母/古诗/单词/数字/乘法/成语/逻辑/闯关）</div>
-        </a>
-        <a class="project" href="https://github.com/liufy6857/node" target="_blank" rel="noopener">
-          <div class="name">node</div>
-          <div class="desc">Node.js 相关实践项目 · JavaScript</div>
-        </a>
-        <a class="project" href="https://github.com/liufy6857/luxirty-search" target="_blank" rel="noopener">
-          <div class="name">luxirty-search</div>
-          <div class="desc">个人搜索引擎/导航项目 · CSS</div>
-        </a>
-        <a class="project" href="https://github.com/liufy6857/docker-registry" target="_blank" rel="noopener">
-          <div class="name">docker-registry</div>
-          <div class="desc">在 Cloudflare Pages 上自建免费 Docker 镜像仓库</div>
-        </a>
-        <a class="project" href="https://github.com/liufy6857/my-hexo" target="_blank" rel="noopener">
-          <div class="name">my-hexo</div>
-          <div class="desc">个人 Hexo 博客站点 · Stylus</div>
-        </a>
+        <div id="projects-list">
+          <div class="line out-muted">⏳ 正在从 GitHub 拉取仓库列表…</div>
+        </div>
         <div class="line out-muted" style="margin-top:12px">更多仓库 ← <a href="https://github.com/liufy6857?tab=repositories" target="_blank" rel="noopener" style="color:var(--accent-1)">github.com/liufy6857</a></div>
       </div>
     </section>
@@ -446,6 +429,59 @@
 
 <script>
 (function () {
+  // ============ 动态拉取 GitHub 仓库列表 ============
+  (function loadProjects() {
+    const list = document.getElementById("projects-list");
+    const GH_USER = "liufy6857";
+    // 要排除的仓库：主页简介、本网站仓库、fork 的仓库
+    const EXCLUDE = new Set([
+      "liufy6857",          // profile README 仓库
+      "liufy6857.github.io" // 本网站仓库
+    ]);
+
+    fetch("https://api.github.com/users/" + GH_USER + "/repos?per_page=100&sort=updated")
+      .then(function (r) { return r.json(); })
+      .then(function (repos) {
+        if (!Array.isArray(repos) || repos.length === 0) {
+          list.innerHTML = '<div class="line out-muted">暂时没有公开项目</div>';
+          return;
+        }
+        // 过滤：排除元仓库和 fork，只留自己原创公开仓库
+        const mine = repos.filter(function (repo) {
+          if (!repo || repo.fork) return false;
+          if (EXCLUDE.has(repo.name)) return false;
+          return true;
+        });
+        // 排序：按 star 数降序，其次按最近更新时间
+        mine.sort(function (a, b) {
+          const s = (b.stargazers_count || 0) - (a.stargazers_count || 0);
+          if (s !== 0) return s;
+          return new Date(b.pushed_at || 0) - new Date(a.pushed_at || 0);
+        });
+
+        const picks = mine.slice(0, 8);
+        if (picks.length === 0) {
+          list.innerHTML = '<div class="line out-muted">暂无原创公开项目</div>';
+          return;
+        }
+        list.innerHTML = picks.map(function (repo) {
+          const name = repo.name || "";
+          const lang = repo.language ? " · " + repo.language : "";
+          let desc = repo.description || "暂无简介";
+          if (desc.length > 60) desc = desc.slice(0, 60) + "…";
+          const star = repo.stargazers_count ? " ⭐" + repo.stargazers_count : "";
+          const badge = (repo.stargazers_count >= 1) ? " 🌟" : "";
+          return '<a class="project" href="' + repo.html_url + '" target="_blank" rel="noopener">' +
+                 '<div class="name">' + name + badge + '</div>' +
+                 '<div class="desc">' + desc + lang + star + '</div>' +
+                 '</a>';
+        }).join("");
+      })
+      .catch(function () {
+        list.innerHTML = '<div class="line out-muted">⚠️ 拉取仓库失败（可能是网络问题），<a href="https://github.com/liufy6857?tab=repositories" target="_blank" rel="noopener" style="color:var(--accent-1)">点此查看</a></div>';
+      });
+  })();
+
   // ============ 打字机 ============
   const phrases = [
     "☁️  Cloud Native / K8s / Docker",
