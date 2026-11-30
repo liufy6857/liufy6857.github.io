@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FengyuanLiu · personal homepage</title>
+<meta name="description" content="FengyuanLiu (liufy6857) — 云原生 & 全栈开发者，Kubernetes / Docker / Node.js / TypeScript / Vue" />
+<style>
+  :root {
+    --bg: #0a0a14;
+    --bg-2: #0d0d1a;
+    --panel: rgba(20, 20, 38, 0.75);
+    --accent-1: #bd93f9;  /* 紫 */
+    --accent-2: #ff79c6;  /* 粉 */
+    --accent-3: #8be9fd;  /* 青 */
+    --accent-4: #6272a4;  /* 灰蓝 */
+    --text: #e6e6f0;
+    --text-muted: #8b8ba7;
+    --border: rgba(189, 147, 249, 0.18);
+    --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, Menlo, Consolas, "Courier New", monospace;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    position: relative;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ============ 背景：星空粒子 ============ */
+  #stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ============ 背景：网格线 ============ */
+  .grid-lines {
+    position: fixed;
+    inset: -100px;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(189, 147, 249, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(189, 147, 249, 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    animation: grid-move 24s linear infinite;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+  @keyframes grid-move {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(48px); }
+  }
+
+  /* ============ 背景：光晕 ============ */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.45;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .orb-1 {
+    width: 480px; height: 480px;
+    background: radial-gradient(circle, rgba(189, 147, 249, 0.55), transparent 70%);
+    top: -120px; left: -80px;
+    animation: float-glow 16s ease-in-out infinite alternate;
+  }
+  .orb-2 {
+    width: 520px; height: 520px;
+    background: radial-gradient(circle, rgba(255, 121, 198, 0.45), transparent 70%);
+    bottom: -160px; right: -100px;
+    animation: float-glow 20s ease-in-out infinite alternate-reverse;
+  }
+  .orb-3 {
+    width: 360px; height: 360px;
+    background: radial-gradient(circle, rgba(139, 233, 253, 0.4), transparent 70%);
+    top: 40%; left: 50%;
+    animation: float-glow 22s ease-in-out infinite alternate;
+  }
+  @keyframes float-glow {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(60px, 40px) scale(1.15); }
+    100% { transform: translate(-40px, -60px) scale(0.95); }
+  }
+
+  /* ============ 布局 ============ */
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 72px 24px 48px;
+  }
+
+  /* ============ 头部 ============ */
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+
+  .avatar-wrap {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 22px;
+  }
+  .avatar-wrap::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    background: conic-gradient(from var(--angle, 0deg), var(--accent-1), var(--accent-2), var(--accent-3), var(--accent-1));
+    animation: spin-border 6s linear infinite;
+    filter: blur(2px);
+    opacity: 0.9;
+  }
+  @property --angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+  }
+  @keyframes spin-border {
+    to { --angle: 360deg; }
+  }
+  .avatar-wrap img {
+    position: relative;
+    display: block;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    border: 4px solid var(--bg);
+    object-fit: cover;
+    z-index: 1;
+  }
+
+  h1 {
+    font-family: var(--font-mono);
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 700;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+
+  .tagline {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    color: var(--text-muted);
+    min-height: 28px;
+  }
+  .tagline .cursor {
+    display: inline-block;
+    width: 10px;
+    height: 20px;
+    background: var(--accent-2);
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ============ 联系方式徽章 ============ */
+  .contacts {
+    margin-top: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+  .contact {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(30, 30, 50, 0.5);
+    color: var(--text);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    backdrop-filter: blur(4px);
+  }
+  .contact svg { width: 17px; height: 17px; flex: none; }
+  .contact:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-1);
+    box-shadow: 0 0 18px rgba(189, 147, 249, 0.35);
+  }
+  .contact.qq:hover { box-shadow: 0 0 18px rgba(139, 233, 253, 0.35); border-color: var(--accent-3); }
+  .contact.mail:hover { box-shadow: 0 0 18px rgba(255, 121, 198, 0.35); border-color: var(--accent-2); }
+
+  /* ============ 终端窗口 ============ */
+  .terminals {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  @media (min-width: 900px) {
+    .terminals { grid-template-columns: 1fr 1fr; }
+    .terminal.span-2 { grid-column: 1 / -1; }
+  }
+
+  .terminal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  }
+  .terminal:hover {
+    transform: translateY(-5px);
+    border-color: rgba(189, 147, 249, 0.4);
+    box-shadow: 0 0 30px rgba(189, 147, 249, 0.18), 0 25px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .terminal-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: rgba(12, 12, 24, 0.6);
+    border-bottom: 1px solid var(--border);
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; }
+  .dot.y { background: #febc2e; }
+  .dot.g { background: #28c840; }
+  .terminal-title {
+    margin-left: 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .terminal-body {
+    padding: 20px 22px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .terminal-body .line { white-space: pre-wrap; word-break: break-word; }
+  .prompt { color: var(--accent-2); }
+  .cmd { color: var(--accent-3); }
+  .out { color: var(--text); }
+  .out-muted { color: var(--text-muted); }
+
+  /* 技能标签 */
+  .skill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .skill {
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    color: var(--accent-3);
+    font-size: 13px;
+    cursor: default;
+    transition: all 0.2s;
+  }
+  .skill:hover {
+    color: #0a0a14;
+    background: var(--accent-3);
+    box-shadow: 0 0 14px rgba(139, 233, 253, 0.5);
+  }
+  .skill.p { color: var(--accent-1); border-color: rgba(189,147,249,0.25); }
+  .skill.p:hover { background: var(--accent-1); box-shadow: 0 0 14px rgba(189,147,249,0.5); color:#0a0a14; }
+  .skill.f { color: var(--accent-2); border-color: rgba(255,121,198,0.25); }
+  .skill.f:hover { background: var(--accent-2); box-shadow: 0 0 14px rgba(255,121,198,0.5); color:#0a0a14; }
+
+  /* 项目列表 */
+  .project {
+    display: block;
+    text-decoration: none;
+    color: var(--text);
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-top: 10px;
+    transition: all 0.2s;
+  }
+  .project:hover { border-color: var(--accent-1); transform: translateX(6px); background: rgba(189,147,249,0.06); }
+  .project .name { color: var(--accent-1); font-weight: 600; }
+  .project .desc { color: var(--text-muted); font-size: 13px; }
+
+  /* 状态指示 */
+  .live-dot {
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #28c840;
+    animation: pulse-live 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse-live {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(40, 200, 64, 0.6); }
+    50% { box-shadow: 0 0 0 6px rgba(40, 200, 64, 0); }
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 56px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  footer .glitch { color: var(--accent-1); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div class="grid-lines"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="page">
+  <header>
+    <div class="avatar-wrap">
+      <img src="https://avatars.githubusercontent.com/u/55875456?v=4" alt="FengyuanLiu" />
+    </div>
+    <h1>FengyuanLiu</h1>
+    <div class="tagline"><span id="typewriter"></span><span class="cursor"></span></div>
+
+    <div class="contacts">
+      <a class="contact" href="https://github.com/liufy6857" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <a class="contact mail" href="mailto:liufy@gmail.com">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        liufy@gmail.com
+      </a>
+      <a class="contact qq" href="https://wpa.qq.com/msgrd?v=3&uin=957158449&site=qq&menu=yes" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 15.2c.5-.5.6-1.2.3-1.8-.2-.4-3.2-4.7-3.2-4.7-.1-2.2-1.7-3.9-3.7-4.5-.4-1-.9-1.4-1.6-1.6-.7-.2-1.5 0-2.1.4-.6-.4-1.4-.6-2.1-.4-.7.2-1.2.6-1.6 1.6-2 .6-3.6 2.3-3.7 4.5 0 0-3 4.3-3.2 4.7-.3.6-.2 1.3.3 1.8.5.4 1.2.5 1.7.1 0 0 .3-.3.6-.6.3.6 1.5 2.4 3.6 2.4 0 0 1 1.2 2.4 1.2 2.1 0 2.6-1.3 2.6-1.3 1.9 0 3.3-1.6 3.6-2.4.3.3.6.6.6.6.5.4 1.2.3 1.7-.1z"/></svg>
+        QQ
+      </a>
+      <a class="contact" href="https://omom.cc:4433" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        博客
+      </a>
+    </div>
+  </header>
+
+  <main class="terminals">
+
+    <!-- 终端 1：自我介绍 -->
+    <section class="terminal">
+      <div class="terminal-header">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="terminal-title">liufy6857@cloud: ~ $ whoami</span>
+      </div>
+      <div class="terminal-body">
+        <div class="line"><span class="prompt">➜</span> <span class="cmd">whoami</span></div>
+        <div class="line out-muted">FengyuanLiu · 云原生 & 全栈开发者 · 北京</div>
+        <div class="line" style="margin-top:10px"><span class="prompt">➜</span> <span class="cmd">cat /etc/motd</span></div>
+        <div class="line out">─── 关于我 ───</div>
+        <div class="line out">☁️  深耕云原生：Kubernetes / Docker / Cloudflare</div>
+        <div class="line out">🔥 全栈开发：Node.js / TypeScript / Vue</div>
+        <div class="line out">⚡ 信仰：「把想法变成能跑的东西」</div>
+        <div class="line out-muted" style="margin-top:10px"><span class="live-dot"></span> 状态：积极营业中，接受合作交流</div>
+      </div>
+    </section>
+
+    <!-- 终端 2：技能列表 -->
+    <section class="terminal">
+      <div class="terminal-header">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="terminal-title">liufy6857@cloud: ~ $ ./show-skills</span>
+      </div>
+      <div class="terminal-body">
+        <div class="line"><span class="prompt">➜</span> <span class="cmd">./show-skills</span></div>
+        <div class="line out">─── 编程语言 ───</div>
+        <div class="skill-row">
+          <span class="skill p">JavaScript</span><span class="skill p">TypeScript</span><span class="skill p">Python</span><span class="skill p">CSS</span><span class="skill p">HTML</span>
+        </div>
+        <div class="line out" style="margin-top:12px">─── 云原生 & DevOps ───</div>
+        <div class="skill-row">
+          <span class="skill f">Kubernetes</span><span class="skill f">Docker</span><span class="skill f">Linux</span><span class="skill f">Cloudflare</span><span class="skill f">Nginx</span><span class="skill f">Bash</span>
+        </div>
+        <div class="line out" style="margin-top:12px">─── 框架 & 工具 ───</div>
+        <div class="skill-row">
+          <span class="skill">Vue</span><span class="skill">Node.js</span><span class="skill">Git</span><span class="skill">GitHub Actions</span><span class="skill">Hexo</span><span class="skill">VS Code</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 终端 3：项目展示（跨两列） -->
+    <section class="terminal span-2">
+      <div class="terminal-header">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="terminal-title">liufy6857@cloud: ~ $ ls ./projects</span>
+      </div>
+      <div class="terminal-body">
+        <div class="line"><span class="prompt">➜</span> <span class="cmd">ls ./projects</span></div>
+        <div class="line out">─── 精选项目 ───</div>
+        <a class="project" href="https://github.com/liufy6857/node" target="_blank" rel="noopener">
+          <div class="name">node</div>
+          <div class="desc">Node.js 相关实践项目 · JavaScript</div>
+        </a>
+        <a class="project" href="https://github.com/liufy6857/luxirty-search" target="_blank" rel="noopener">
+          <div class="name">luxirty-search</div>
+          <div class="desc">个人搜索引擎/导航项目 · CSS</div>
+        </a>
+        <a class="project" href="https://github.com/liufy6857/docker-registry" target="_blank" rel="noopener">
+          <div class="name">docker-registry</div>
+          <div class="desc">在 Cloudflare Pages 上自建免费 Docker 镜像仓库</div>
+        </a>
+        <a class="project" href="https://github.com/liufy6857/my-hexo" target="_blank" rel="noopener">
+          <div class="name">my-hexo</div>
+          <div class="desc">个人 Hexo 博客站点 · Stylus</div>
+        </a>
+        <div class="line out-muted" style="margin-top:12px">更多仓库 ← <a href="https://github.com/liufy6857?tab=repositories" target="_blank" rel="noopener" style="color:var(--accent-1)">github.com/liufy6857</a></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="glitch">$ sudo make world-better</div>
+    <div style="margin-top:8px">© 2025 FengyuanLiu · Built with 💜 & bash · STAY CURIOUS, STAY SHIPPING</div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  // ============ 打字机 ============
+  const phrases = [
+    "☁️  Cloud Native / K8s / Docker",
+    "🔥  Full-Stack · Node · TS · Vue",
+    ">_  把想法变成能跑的东西",
+    "⚡  Welcome to my digital realm"
+  ];
+  const el = document.getElementById("typewriter");
+  let pi = 0, ci = 0, deleting = false;
+  function tick() {
+    const word = phrases[pi];
+    if (!deleting) {
+      ci++;
+      el.textContent = word.slice(0, ci);
+      if (ci === word.length) { deleting = true; setTimeout(tick, 1800); return; }
+      setTimeout(tick, 55);
+    } else {
+      ci--;
+      el.textContent = word.slice(0, ci);
+      if (ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; setTimeout(tick, 350); return; }
+      setTimeout(tick, 28);
+    }
+  }
+  tick();
+
+  // ============ 星空粒子 ============
+  const canvas = document.getElementById("stars");
+  const ctx = canvas.getContext("2d");
+  let stars = [], W, H;
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  function initStars() {
+    stars = [];
+    const n = Math.floor(W * H / 9000);
+    for (let i = 0; i < n; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.6 + 0.3,
+        sp: Math.random() * 0.35 + 0.05,
+        ph: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  let t = 0;
+  function draw() {
+    t += 0.008;
+    ctx.clearRect(0, 0, W, H);
+    for (const s of stars) {
+      const tw = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 3 + s.ph));
+      ctx.globalAlpha = tw;
+      ctx.fillStyle = "#c9d1f0";
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+      s.y += s.sp;
+      if (s.y > H + 5) { s.y = -5; s.x = Math.random() * W; }
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+  resize();
+  initStars();
+  draw();
+  window.addEventListener("resize", () => { resize(); initStars(); });
+})();
+</script>
+</body>
+</html>
