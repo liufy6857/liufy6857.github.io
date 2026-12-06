@@ -304,6 +304,104 @@
   }
   footer .glitch { color: var(--accent-1); }
 
+  /* ============ 光标跟随光晕 ============ */
+  .cursor-glow {
+    position: fixed;
+    left: 0; top: 0;
+    width: 480px; height: 480px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(circle, rgba(189, 147, 249, 0.16), rgba(255, 121, 198, 0.07) 40%, rgba(139, 233, 253, 0.04) 60%, transparent 72%);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    will-change: transform;
+  }
+
+  /* ============ 右下角动画人物 ============ */
+  .mascot {
+    position: fixed;
+    right: 24px; bottom: 24px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .mascot-face {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 68px; height: 68px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mascot-face .mascot-halo {
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    background: conic-gradient(from var(--angle, 0deg), var(--accent-1), var(--accent-2), var(--accent-3), var(--accent-1));
+    animation: spin-border 6s linear infinite;
+    filter: blur(3px);
+    opacity: 0.85;
+  }
+  .mascot-face img {
+    position: relative;
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    border: 3px solid var(--bg);
+    object-fit: cover;
+    z-index: 1;
+    transition: transform 0.15s ease-out;
+  }
+  .mascot-face:hover img { transform: scale(1.06); }
+
+  .mascot-bubble {
+    position: relative;
+    max-width: 250px;
+    padding: 12px 16px;
+    border-radius: 14px 14px 4px 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+  .mascot-bubble::after {
+    content: "";
+    position: absolute;
+    right: 20px; bottom: -7px;
+    width: 14px; height: 14px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    transform: rotate(45deg);
+  }
+  .mascot-bubble.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .bubble-say { color: var(--text); word-break: break-word; }
+  .bubble-sub { margin-top: 4px; color: var(--accent-1); font-size: 12px; }
+
+  @media (max-width: 600px) {
+    .mascot { right: 14px; bottom: 14px; }
+    .mascot-face { width: 56px; height: 56px; }
+    .mascot-bubble { max-width: 205px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; }
   }
@@ -392,6 +490,21 @@
   </footer>
 </div>
 
+<!-- 光标跟随光晕 -->
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+<!-- 右下角动画人物 -->
+<aside class="mascot" id="mascot" aria-label="站点助手">
+  <div class="mascot-bubble" id="mascotBubble" role="status">
+    <div class="bubble-say" id="bubbleSay"></div>
+    <div class="bubble-sub" id="bubbleSub"></div>
+  </div>
+  <button class="mascot-face" id="mascotFace" type="button" aria-label="打招呼">
+    <span class="mascot-halo" aria-hidden="true"></span>
+    <img src="https://avatars.githubusercontent.com/u/55875456?v=4" alt="站点助手" draggable="false" />
+  </button>
+</aside>
+
 <script>
 (function () {
   // ============ 打字机 ============
@@ -460,6 +573,98 @@
   resize();
   initStars();
   draw();
+  // ============ 光标光晕跟随 + 宠物角色 ============
+  (function () {
+    // --- 光标光晕 ---
+    const glow = document.getElementById("cursorGlow");
+    if (glow) {
+      let mx = innerWidth / 2, my = innerHeight / 2, gx = mx, gy = my;
+      window.addEventListener("mousemove", (e) => { mx = e.clientX; my = e.clientY; });
+      (function follow() {
+        gx += (mx - gx) * 0.14;
+        gy += (my - gy) * 0.14;
+        glow.style.transform = `translate(${gx}px,${gy}px) translate(-50%,-50%)`;
+        requestAnimationFrame(follow);
+      })();
+    }
+
+    // --- 访客计数(localStorage) ---
+    let visits = parseInt(localStorage.getItem("omom_visits") || "0", 10);
+    if (sessionStorage.getItem("omom_seen") !== "1") {
+      visits += 1;
+      sessionStorage.setItem("omom_seen", "1");
+      localStorage.setItem("omom_visits", String(visits));
+    }
+
+    // --- 宠物角色(右下角) ---
+    const mascot = document.getElementById("mascot");
+    if (mascot) {
+      const face = document.getElementById("mascotFace");
+      const say = document.getElementById("bubbleSay");
+      const sub = document.getElementById("bubbleSub");
+      const bubble = document.getElementById("mascotBubble");
+      const OPENS = ["Hi~ 欢迎来到 Omom 的世界 👋", "Yo! 等你很久了 ⚡", "今天也要元气满满 ✨"];
+      const IDLES = ["点击我陪你聊两句 🐱", "摸摸看~ 我会摇头哦", "这里有 300+ 篇技术笔记 📚", "虚拟化 & 云原生，聊吗？"];
+      const pick = (a) => a[Math.floor(Math.random() * a.length)];
+      let bubbleTimer = null;
+
+      function showBubble(txt) {
+        if (say) say.textContent = txt;
+        if (sub) sub.textContent = "你是第 " + visits + " 位来访的朋友";
+        if (bubble) bubble.classList.add("on");
+        clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(() => { if (bubble) bubble.classList.remove("on"); }, 5200);
+      }
+
+      function typeTo(el, txt, done) {
+        let n = 0;
+        (function step() {
+          el.textContent = txt.slice(0, ++n);
+          if (n < txt.length) setTimeout(step, 40);
+          else if (done) done();
+        })();
+      }
+
+      function greet() {
+        if (say) say.textContent = "";
+        const msg = pick(OPENS);
+        if (bubble) bubble.classList.add("on");
+        typeTo(say, msg, () => { if (sub) sub.textContent = "你是第 " + visits + " 位来访的朋友"; });
+        clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(() => { if (bubble) bubble.classList.remove("on"); }, 5800);
+      }
+
+      // 首次进入:打字机问候
+      greet();
+
+      // 头像跟随鼠标摇头(视差)
+      let ax = 0, ay = 0;
+      face.addEventListener("mousemove", (e) => {
+        const r = face.getBoundingClientRect();
+        ax = (e.clientX - r.left) / r.width - 0.5;
+        ay = (e.clientY - r.top) / r.height - 0.5;
+      });
+      face.addEventListener("mouseleave", () => { ax = 0; ay = 0; });
+      (function head() {
+        face.style.transform = `rotate(${(-ax * 10).toFixed(2)}deg)`;
+        const img = face.querySelector("img");
+        if (img) img.style.transform = `translate(${(ax * 6).toFixed(1)}px,${(ay * 6).toFixed(1)}px)`;
+        requestAnimationFrame(head);
+      })();
+
+      // 点击再说一句
+      face.addEventListener("click", (e) => {
+        e.preventDefault();
+        greet();
+      });
+
+      // 周期性闲话
+      setInterval(() => {
+        if (bubble && !bubble.classList.contains("on")) showBubble(pick(IDLES));
+      }, 20000);
+    }
+  })();
+
   window.addEventListener("resize", () => { resize(); initStars(); });
 })();
 </script>
