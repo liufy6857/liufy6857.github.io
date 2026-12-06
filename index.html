@@ -590,7 +590,12 @@
 
     // --- 访客计数(Waline pageview 真实统计) ---
     const WALINE = "https://comments.omom.cc";
-    let visits = null; // null = 尚未加载完成
+    let visits = null; // null=加载中, -1=失败, >=0=成功
+    function visitSub() {
+      if (visits == null) return "正在统计…";
+      if (visits < 0) return "很高兴见到你 👋";
+      return "你是第 " + visits + " 位来访的朋友";
+    }
     (async function loadVisits() {
       try {
         // 同一会话只上报一次 PV,避免自己反复刷新刷高
@@ -599,17 +604,21 @@
           await fetch(WALINE + "/api/article", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ path: "/" })
+            body: JSON.stringify({ path: "/", type: "time" })
           });
         }
         const r = await fetch(WALINE + "/api/article?path=" + encodeURIComponent("/"));
         const j = await r.json();
-        const n = (j && j.data && j.data[0] && typeof j.data[0].time === "number") ? j.data[0].time : 0;
-        visits = n;
+        // 后端安全域名未放行时返回 errno=403/非0,视为失败
+        if (!j || j.errno !== 0 || !Array.isArray(j.data) || j.data.length === 0) {
+          visits = -1;
+        } else {
+          visits = (typeof j.data[0].time === "number") ? j.data[0].time : 0;
+        }
         const subEl = document.getElementById("bubbleSub");
-        if (subEl) subEl.textContent = "你是第 " + visits + " 位来访的朋友";
+        if (subEl) subEl.textContent = visitSub();
       } catch (err) {
-        visits = null;
+        visits = -1;
       }
     })();
 
@@ -627,7 +636,7 @@
 
       function showBubble(txt) {
         if (say) say.textContent = txt;
-        if (sub) sub.textContent = visits ? "你是第 " + visits + " 位来访的朋友" : "正在统计…";
+        if (sub) sub.textContent = visitSub();
         if (bubble) bubble.classList.add("on");
         clearTimeout(bubbleTimer);
         bubbleTimer = setTimeout(() => { if (bubble) bubble.classList.remove("on"); }, 5200);
@@ -646,7 +655,7 @@
         if (say) say.textContent = "";
         const msg = pick(OPENS);
         if (bubble) bubble.classList.add("on");
-        typeTo(say, msg, () => { if (sub) sub.textContent = visits ? "你是第 " + visits + " 位来访的朋友" : "正在统计…"; });
+        typeTo(say, msg, () => { if (sub) sub.textContent = visitSub(); });
         clearTimeout(bubbleTimer);
         bubbleTimer = setTimeout(() => { if (bubble) bubble.classList.remove("on"); }, 5800);
       }
