@@ -282,21 +282,6 @@
   .skill.f { color: var(--accent-2); border-color: rgba(255,121,198,0.25); }
   .skill.f:hover { background: var(--accent-2); box-shadow: 0 0 14px rgba(255,121,198,0.5); color:#0a0a14; }
 
-  /* 项目列表 */
-  .project {
-    display: block;
-    text-decoration: none;
-    color: var(--text);
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin-top: 10px;
-    transition: all 0.2s;
-  }
-  .project:hover { border-color: var(--accent-1); transform: translateX(6px); background: rgba(189,147,249,0.06); }
-  .project .name { color: var(--accent-1); font-weight: 600; }
-  .project .desc { color: var(--text-muted); font-size: 13px; }
-
   /* 状态指示 */
   .live-dot {
     display: inline-block;
@@ -399,22 +384,6 @@
       </div>
     </section>
 
-    <!-- 终端 3：项目展示（跨两列） -->
-    <section class="terminal span-2">
-      <div class="terminal-header">
-        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-        <span class="terminal-title">liufy6857@cloud: ~ $ ls ./projects</span>
-      </div>
-      <div class="terminal-body">
-        <div class="line"><span class="prompt">➜</span> <span class="cmd">ls ./projects</span></div>
-        <div class="line out">─── 精选项目 ───</div>
-        <div id="projects-list">
-          <div class="line out-muted">⏳ 正在从 GitHub 拉取仓库列表…</div>
-        </div>
-        <div class="line out-muted" style="margin-top:12px">更多仓库 ← <a href="https://github.com/liufy6857?tab=repositories" target="_blank" rel="noopener" style="color:var(--accent-1)">github.com/liufy6857</a></div>
-      </div>
-    </section>
-
   </main>
 
   <footer>
@@ -425,59 +394,6 @@
 
 <script>
 (function () {
-  // ============ 动态拉取 GitHub 仓库列表 ============
-  (function loadProjects() {
-    const list = document.getElementById("projects-list");
-    const GH_USER = "liufy6857";
-    // 要排除的仓库：主页简介、本网站仓库、fork 的仓库
-    const EXCLUDE = new Set([
-      "liufy6857",          // profile README 仓库
-      "liufy6857.github.io" // 本网站仓库
-    ]);
-
-    fetch("https://api.github.com/users/" + GH_USER + "/repos?per_page=100&sort=updated")
-      .then(function (r) { return r.json(); })
-      .then(function (repos) {
-        if (!Array.isArray(repos) || repos.length === 0) {
-          list.innerHTML = '<div class="line out-muted">暂时没有公开项目</div>';
-          return;
-        }
-        // 过滤：排除元仓库和 fork，只留自己原创公开仓库
-        const mine = repos.filter(function (repo) {
-          if (!repo || repo.fork) return false;
-          if (EXCLUDE.has(repo.name)) return false;
-          return true;
-        });
-        // 排序：按 star 数降序，其次按最近更新时间
-        mine.sort(function (a, b) {
-          const s = (b.stargazers_count || 0) - (a.stargazers_count || 0);
-          if (s !== 0) return s;
-          return new Date(b.pushed_at || 0) - new Date(a.pushed_at || 0);
-        });
-
-        const picks = mine.slice(0, 8);
-        if (picks.length === 0) {
-          list.innerHTML = '<div class="line out-muted">暂无原创公开项目</div>';
-          return;
-        }
-        list.innerHTML = picks.map(function (repo) {
-          const name = repo.name || "";
-          const lang = repo.language ? " · " + repo.language : "";
-          let desc = repo.description || "暂无简介";
-          if (desc.length > 60) desc = desc.slice(0, 60) + "…";
-          const star = repo.stargazers_count ? " ⭐" + repo.stargazers_count : "";
-          const badge = (repo.stargazers_count >= 1) ? " 🌟" : "";
-          return '<a class="project" href="' + repo.html_url + '" target="_blank" rel="noopener">' +
-                 '<div class="name">' + name + badge + '</div>' +
-                 '<div class="desc">' + desc + lang + star + '</div>' +
-                 '</a>';
-        }).join("");
-      })
-      .catch(function () {
-        list.innerHTML = '<div class="line out-muted">⚠️ 拉取仓库失败（可能是网络问题），<a href="https://github.com/liufy6857?tab=repositories" target="_blank" rel="noopener" style="color:var(--accent-1)">点此查看</a></div>';
-      });
-  })();
-
   // ============ 打字机 ============
   const phrases = [
     "🖥️  虚拟化 · 网络 · 存储 · 云原生",
