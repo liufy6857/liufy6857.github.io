@@ -588,13 +588,30 @@
       })();
     }
 
-    // --- 访客计数(localStorage) ---
-    let visits = parseInt(localStorage.getItem("omom_visits") || "0", 10);
-    if (sessionStorage.getItem("omom_seen") !== "1") {
-      visits += 1;
-      sessionStorage.setItem("omom_seen", "1");
-      localStorage.setItem("omom_visits", String(visits));
-    }
+    // --- 访客计数(Waline pageview 真实统计) ---
+    const WALINE = "https://comments.omom.cc";
+    let visits = null; // null = 尚未加载完成
+    (async function loadVisits() {
+      try {
+        // 同一会话只上报一次 PV,避免自己反复刷新刷高
+        if (sessionStorage.getItem("omom_pv_sent") !== "1") {
+          sessionStorage.setItem("omom_pv_sent", "1");
+          await fetch(WALINE + "/api/article", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ path: "/" })
+          });
+        }
+        const r = await fetch(WALINE + "/api/article?path=" + encodeURIComponent("/"));
+        const j = await r.json();
+        const n = (j && j.data && j.data[0] && typeof j.data[0].time === "number") ? j.data[0].time : 0;
+        visits = n;
+        const subEl = document.getElementById("bubbleSub");
+        if (subEl) subEl.textContent = "你是第 " + visits + " 位来访的朋友";
+      } catch (err) {
+        visits = null;
+      }
+    })();
 
     // --- 宠物角色(右下角) ---
     const mascot = document.getElementById("mascot");
@@ -610,7 +627,7 @@
 
       function showBubble(txt) {
         if (say) say.textContent = txt;
-        if (sub) sub.textContent = "你是第 " + visits + " 位来访的朋友";
+        if (sub) sub.textContent = visits ? "你是第 " + visits + " 位来访的朋友" : "正在统计…";
         if (bubble) bubble.classList.add("on");
         clearTimeout(bubbleTimer);
         bubbleTimer = setTimeout(() => { if (bubble) bubble.classList.remove("on"); }, 5200);
@@ -629,7 +646,7 @@
         if (say) say.textContent = "";
         const msg = pick(OPENS);
         if (bubble) bubble.classList.add("on");
-        typeTo(say, msg, () => { if (sub) sub.textContent = "你是第 " + visits + " 位来访的朋友"; });
+        typeTo(say, msg, () => { if (sub) sub.textContent = visits ? "你是第 " + visits + " 位来访的朋友" : "正在统计…"; });
         clearTimeout(bubbleTimer);
         bubbleTimer = setTimeout(() => { if (bubble) bubble.classList.remove("on"); }, 5800);
       }
