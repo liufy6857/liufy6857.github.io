@@ -179,11 +179,35 @@
     font-size: clamp(28px, 5vw, 44px);
     font-weight: 700;
     letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  /* 动效 #005 Mask reveal · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#005 */
+  .mt-clip {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+  .mt-text {
+    display: inline-block;
     background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    margin-bottom: 8px;
+    color: transparent;
+    transform: translateY(120px);
+    will-change: transform;
+  }
+  .mt-line {
+    display: block;
+    width: min(260px, 70vw);
+    height: 3px;
+    margin: 10px auto 0;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    transform-origin: center;
+    transform: scaleX(0);
   }
 
   .tagline {
@@ -434,8 +458,10 @@
 
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; }
+    .mt-text, .mt-line { transform: none !important; }
   }
 </style>
+<noscript><style>.mt-text, .mt-line { transform: none !important; }</style></noscript>
 </head>
 <body>
 
@@ -450,7 +476,7 @@
     <div class="avatar-wrap">
       <img src="https://avatars.githubusercontent.com/u/55875456?v=4" alt="FengyuanLiu" />
     </div>
-    <h1>FengyuanLiu</h1>
+    <h1 data-mask-reveal><span class="mt-clip"><span class="mt-text" data-mt-text>FengyuanLiu</span></span><span class="mt-line" data-mt-line aria-hidden="true"></span></h1>
     <div class="tagline"><span id="typewriter"></span><span class="cursor"></span></div>
 
     <div class="contacts">
@@ -531,7 +557,80 @@
     <div style="margin-top:8px">© 2025 FengyuanLiu · Built with 💜 & bash · STAY CURIOUS, STAY SHIPPING</div>
     <div style="margin-top:6px;font-size:13px;color:var(--text-muted,#8b8ba7)">已运营 <span data-site-age>…</span></div>
   </footer>
-  <script>(function(){try{var s=new Date("2020-04-14T00:00:00+08:00");var d=Math.floor((Date.now()-s.getTime())/864e5);var y=Math.floor(d/365);var e=document.querySelector("[data-site-age]");if(e)e.textContent=y+" 年 "+(d%365)+" 天";}catch(_){}})();</script>
+  <script>
+  // 动效 #005 Mask reveal · Motion Prompt #005 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#005
+  (function () {
+    try {
+      var h1 = document.querySelector("[data-mask-reveal]");
+      if (!h1) return;
+      var text = h1.querySelector("[data-mt-text]");
+      var line = h1.querySelector("[data-mt-line]");
+      if (!text || !line) return;
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) { text.style.transform = "none"; line.style.transform = "none"; return; }
+      function P(t, a, b) { return Math.min(1, Math.max(0, (t - a) / (b - a))); }
+      function eIO(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+      function eOut5(x) { return 1 - Math.pow(1 - x, 5); }
+      var HOLD = 1.6; // 一次性入场: 1.6s 后停在最终态(不进入 exit 段)
+      var start = null;
+      requestAnimationFrame(function tick(now) {
+        if (start === null) start = now;
+        var t = Math.min((now - start) / 1000, HOLD);
+        var up = (1 - eOut5(P(t, 0.35, 1.0))) * 120;   // 文本从下方 120px 滑入 (quintic ease-out)
+        var lg = eIO(P(t, 0.1, 0.5));                   // 分隔线从中心展开 (cubic ease-in-out)
+        text.style.transform = "translateY(" + up.toFixed(2) + "px)";
+        line.style.transform = "scaleX(" + lg.toFixed(4) + ")";
+        if (t < HOLD) requestAnimationFrame(tick);
+        else { text.style.transform = "translateY(0)"; line.style.transform = "scaleX(1)"; }
+      });
+    } catch (_) {}
+  })();
+  </script>
+  <script>
+  // 动效 #007 Count-up · Motion Prompt #007 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#007
+  (function () {
+    try {
+      var s = new Date("2020-04-14T00:00:00+08:00");
+      var TARGET = Math.max(0, Math.floor((Date.now() - s.getTime()) / 864e5));
+      var e = document.querySelector("[data-site-age]");
+      if (!e) return;
+      function fmt(v) { return Math.floor(v / 365) + " 年 " + (v % 365) + " 天"; }
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) { e.textContent = fmt(TARGET); return; }
+      function P(t, a, b) { return Math.min(1, Math.max(0, (t - a) / (b - a))); }
+      var started = false, start = null;
+      e.style.display = "inline-block";
+      function run() {
+        if (started) return;
+        started = true;
+        e.textContent = fmt(0);
+        e.style.opacity = "0";
+        requestAnimationFrame(function tick(now) {
+          if (start === null) start = now;
+          var t = (now - start) / 1000;
+          var p = P(t, 0.45, 2.9);                       // 0.45–2.9s 计数
+          var v = Math.round(TARGET * (1 - Math.pow(1 - p, 4))); // 先快后慢
+          var land = t - 2.9;                            // 落定: 弹一下 + 变色
+          var pop = 1 + (land > 0 ? 0.07 * Math.exp(-7 * land) * Math.cos(15 * land) : 0);
+          e.textContent = fmt(v);
+          e.style.opacity = String(P(t, 0.1, 0.4));      // 0.1–0.4s 淡入
+          e.style.transform = "scale(" + pop.toFixed(4) + ")";
+          e.style.color = land > 0 ? "var(--accent-1)" : "";
+          if (t < 3.3) requestAnimationFrame(tick);
+          else { e.textContent = fmt(TARGET); e.style.opacity = "1"; e.style.transform = "none"; e.style.color = "var(--accent-1)"; }
+        });
+      }
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { run(); io.disconnect(); }
+          });
+        }, { threshold: 0.6 });
+        io.observe(e);
+      } else { run(); }
+    } catch (_) {}
+  })();
+  </script>
 </div>
 
 <!-- 光标跟随光晕 -->
